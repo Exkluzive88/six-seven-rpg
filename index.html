@@ -1219,8 +1219,9 @@
     saveProgress();
   }, 10000);
 
-  // Запуск приложения
-  initVK();
+  // Мгновенная отрисовка интерфейса до ответа VK Bridge
+renderAll();
+initVK();
 </script>
 </body>
 </html>
