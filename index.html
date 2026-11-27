@@ -3,24 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>67: Six Seven Evolution RPG</title>
-  <!-- Подключение VK Bridge через CDN -->
+  <title>67: Six Seven Evolution 3D RPG</title>
   <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --bg-main: #090b14;
-      --bg-card: #131728;
-      --bg-card-hover: #1a2036;
-      --border: #252d4a;
+      --bg-main: #070912;
+      --bg-card: #111629;
+      --border: #232c4b;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-cyan: #06b6d4;
       --accent-purple: #8b5cf6;
       --accent-gold: #f59e0b;
-      --accent-red: #ef4444;
-      --accent-green: #10b981;
-      --safe-top: env(safe-area-inset-top, 12px);
-      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --safe-top: env(safe-area-inset-top, 10px);
+      --safe-bottom: env(safe-area-inset-bottom, 10px);
     }
 
     * {
@@ -33,7 +30,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 15%, #161b33 0%, var(--bg-main) 75%);
+      background: radial-gradient(circle at 50% 25%, #171e3b 0%, var(--bg-main) 80%);
       color: var(--text-main);
       height: 100dvh;
       display: flex;
@@ -45,14 +42,13 @@
       margin: 0 auto;
     }
 
-    /* Верхняя панель профиля и ресурсов */
     .top-hud {
       padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      background: rgba(19, 23, 40, 0.85);
-      backdrop-filter: blur(10px);
+      gap: 7px;
+      background: rgba(17, 22, 41, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       z-index: 10;
     }
@@ -75,8 +71,8 @@
     }
 
     .player-avatar {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
       object-fit: cover;
@@ -84,7 +80,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .player-name {
@@ -101,9 +97,9 @@
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 12px;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.4);
+      background: rgba(139, 92, 246, 0.22);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.45);
     }
 
     .balance-box {
@@ -111,16 +107,14 @@
       align-items: baseline;
       justify-content: center;
       gap: 6px;
-      margin: 2px 0;
     }
 
     .coins-val {
       font-size: 28px;
       font-weight: 900;
-      background: linear-gradient(90deg, #fde047, #f59e0b);
+      background: linear-gradient(90deg, #fef08a, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
     }
 
     .dps-tag {
@@ -129,7 +123,6 @@
       font-weight: 700;
     }
 
-    /* Прогресс-бары */
     .bars-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -168,109 +161,76 @@
     .fill-xp { background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan)); }
     .fill-energy { background: linear-gradient(90deg, #f59e0b, #10b981); }
 
-    /* Контентная область вкладок */
     .main-area {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 14px;
+      padding: 10px 14px;
       position: relative;
     }
 
     .tab-pane { display: none; height: 100%; }
     .tab-pane.active { display: flex; flex-direction: column; }
 
-    /* Арена тапа (Вкладка 1) */
     .tap-arena {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 0;
     }
 
     .combo-meter {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(6, 182, 212, 0.12);
-      border: 1px solid rgba(6, 182, 212, 0.35);
-      padding: 6px 14px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      padding: 5px 14px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--accent-cyan);
+      z-index: 5;
     }
 
-    .combo-dots {
-      display: flex;
-      gap: 4px;
-    }
-
+    .combo-dots { display: flex; gap: 4px; }
     .cdot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #1e293b;
       border: 1px solid #334155;
       transition: all 0.15s;
     }
-
     .cdot.lit { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
     .cdot.special.lit { background: var(--accent-gold); border-color: #fef08a; box-shadow: 0 0 10px var(--accent-gold); }
 
-    /* Интерактивный персонаж */
-    .hero-stage {
-      width: 230px;
-      height: 230px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(9, 11, 20, 0) 70%);
+    /* 3D Canvas Контейнер */
+    #threeContainer {
+      width: 100%;
+      flex: 1;
+      min-height: 270px;
+      max-height: 360px;
+      position: relative;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.08s cubic-bezier(0.2, 1.5, 0.4, 1);
     }
 
-    .hero-stage:active, .hero-stage.tapped {
-      transform: scale(0.92);
+    #threeContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
     }
 
-    .hero-stage.cosmic-aura {
-      box-shadow: 0 0 45px rgba(139, 92, 246, 0.5), inset 0 0 25px rgba(6, 182, 212, 0.4);
-      animation: pulseAura 2.5s infinite alternate;
-    }
-
-    @keyframes pulseAura {
-      from { transform: scale(0.98); filter: hue-rotate(0deg); }
-      to { transform: scale(1.03); filter: hue-rotate(35deg); }
-    }
-
-    /* Анимация весов 6-7 для рук */
-    .hand-left { animation: weighLeft 1.4s infinite ease-in-out; transform-origin: center; }
-    .hand-right { animation: weighRight 1.4s infinite ease-in-out; transform-origin: center; }
-    @keyframes weighLeft { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(8px); } }
-    @keyframes weighRight { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(-8px); } }
-
-    /* Лазеры из глаз */
-    .laser-beam {
-      opacity: 0;
-      transition: opacity 0.08s;
-    }
-    .laser-beam.firing {
-      opacity: 1;
-      filter: drop-shadow(0 0 8px #ef4444);
-    }
-
-    /* Вылетающие цифры урона */
     .float-dmg {
       position: fixed;
       pointer-events: none;
       font-weight: 900;
       font-size: 20px;
       color: #fff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
       animation: floatUp 0.75s ease-out forwards;
       z-index: 100;
     }
@@ -315,12 +275,8 @@
       color: #fff;
     }
 
-    .btn-action:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Карточки прокачки, бизнеса и квестов */
     .section-title {
       font-size: 16px;
       font-weight: 800;
@@ -348,16 +304,8 @@
       gap: 10px;
     }
 
-    .item-info h4 {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 3px;
-    }
-
-    .item-info p {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .item-info h4 { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+    .item-info p { font-size: 12px; color: var(--text-muted); }
 
     .buy-btn {
       background: #1e293b;
@@ -371,14 +319,10 @@
       white-space: nowrap;
     }
 
-    .buy-btn:disabled {
-      border-color: #334155;
-      color: #64748b;
-      cursor: not-allowed;
-    }
+    .buy-btn:disabled { border-color: #334155; color: #64748b; cursor: not-allowed; }
 
     .evo-card {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.15));
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.16));
       border: 1px solid var(--accent-purple);
       border-radius: 16px;
       padding: 14px;
@@ -386,7 +330,6 @@
       text-align: center;
     }
 
-    /* Босс-арена */
     .boss-box {
       background: linear-gradient(180deg, #28121d 0%, var(--bg-card) 100%);
       border: 1px solid rgba(239, 68, 68, 0.45);
@@ -411,7 +354,6 @@
       transition: width 0.1s;
     }
 
-    /* Нижняя навигация (4 вкладки) */
     .bottom-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -434,18 +376,12 @@
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      color: var(--accent-cyan);
-    }
-
-    .nav-icon {
-      font-size: 19px;
-    }
+    .nav-btn.active { color: var(--accent-cyan); }
+    .nav-icon { font-size: 19px; }
   </style>
 </head>
 <body>
 
-  <!-- Верхний HUD -->
   <header class="top-hud">
     <div class="hud-row">
       <div class="player-badge">
@@ -453,7 +389,7 @@
         <div id="vkAvatarFallback" class="player-avatar">67</div>
         <span class="player-name" id="vkName">Игрок #67</span>
       </div>
-      <div class="stage-pill" id="stageBadge">Стадия 1: Жест Руками</div>
+      <div class="stage-pill" id="stageBadge">Стадия 1: Новичок 6-7</div>
     </div>
 
     <div class="balance-box">
@@ -479,10 +415,8 @@
     </div>
   </header>
 
-  <!-- Основной контейнер вкладок -->
   <main class="main-area">
-
-    <!-- ВКЛАДКА 1: ТАП И ЭВОЛЮЦИЯ -->
+    <!-- ВКЛАДКА 1: 3D АРЕНА -->
     <section id="tab-tap" class="tab-pane active">
       <div class="tap-arena">
         <div class="combo-meter">
@@ -491,13 +425,11 @@
           <span id="comboText">0/7</span>
         </div>
 
-        <!-- Интерактивный SVG-персонаж стадий 1–5 -->
-        <div class="hero-stage" id="heroStage" onclick="handleTap(event)">
-          <svg id="heroSvg" width="210" height="210" viewBox="0 0 210 210"></svg>
-        </div>
+        <!-- 3D WebGL Сцена Героя -->
+        <div id="threeContainer" onclick="handleTap(event)"></div>
 
-        <div style="text-align: center;">
-          <p id="stageAbilityDesc" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+        <div style="text-align: center; width: 100%;">
+          <p id="stageAbilityDesc" style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
             Способность: Базовый тап. Каждый 6-й и 7-й удар наносит урон ×6.7!
           </p>
           <div class="share-strip">
@@ -515,7 +447,7 @@
     <!-- ВКЛАДКА 2: ПРОКАЧКА RPG -->
     <section id="tab-upgrade" class="tab-pane">
       <div class="evo-card">
-        <h3 id="evoTitle" style="font-size: 16px; margin-bottom: 4px;">Следующая эволюция: Живые Цифры 6 и 7</h3>
+        <h3 id="evoTitle" style="font-size: 16px; margin-bottom: 4px;">Следующая эволюция: Неон 6-7</h3>
         <p id="evoReq" style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px;">Требуется: Уровень 10 и 1 500 монет</p>
         <button class="btn-action primary" id="evoBtn" style="width: 100%;" onclick="evolveHero()">
           🧬 ЭВОЛЮЦИОНИРОВАТЬ
@@ -539,7 +471,7 @@
     <section id="tab-quests" class="tab-pane">
       <div class="boss-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#fca5a5;">👹 Босс: Хейтер Трендa</strong>
+          <strong style="color:#fca5a5;">👹 Босс: Хейтер Тренда</strong>
           <span id="bossTimer" style="font-size:12px; font-weight:800; color:#fde047;">Готов к бою</span>
         </div>
         <div class="boss-hp-track">
@@ -556,10 +488,8 @@
       <div class="section-title"><span>🎯 Задания</span></div>
       <div class="list-stack" id="questsList"></div>
     </section>
-
   </main>
 
-  <!-- Нижнее меню -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tap" onclick="switchTab('tap')">
       <span class="nav-icon">🙌</span><span>Тап / 67</span>
@@ -576,95 +506,339 @@
   </nav>
 
 <script>
-  // --- 1. КОНФИГУРАЦИЯ СТАДИЙ ЭВОЛЮЦИИ ---
   const STAGES = [
-    {
-      id: 1,
-      name: "Жест Руками",
-      minLvl: 1,
-      cost: 0,
-      ability: "Базовый тап. Каждый 6-й и 7-й удар наносит урон ×6.7!",
-      cosmic: false
-    },
-    {
-      id: 2,
-      name: "Живые Цифры 6 и 7",
-      minLvl: 10,
-      cost: 1500,
-      ability: "Открыт шанс критического удара (+15% к базовому криту)!",
-      cosmic: false
-    },
-    {
-      id: 3,
-      name: "Автор Мема",
-      minLvl: 25,
-      cost: 12000,
-      ability: "Множитель пассивного дохода (DPS) увеличен в 1.5 раза!",
-      cosmic: false
-    },
-    {
-      id: 4,
-      name: "6-7 Laser Mode",
-      minLvl: 50,
-      cost: 65000,
-      ability: "Лазеры из глаз на 6-м и 7-м ударе сжигают ×2 урона!",
-      cosmic: false
-    },
-    {
-      id: 5,
-      name: "Бог Сикс-Севен (Cosmic 67)",
-      minLvl: 80,
-      cost: 300000,
-      ability: "Космическая аура: все доходы и урон увеличены в 2 раза!",
-      cosmic: true
-    }
+    { id: 1, name: "Новичок 6-7", minLvl: 1, cost: 0, ability: "Детальный 3D-герой с жестом весов. Каждый 6-й и 7-й удар: ×6.7 урона!" },
+    { id: 2, name: "Неон 6-7", minLvl: 10, cost: 1500, ability: "Открыт шанс крита (+15%) и неоновая орбита энергии!" },
+    { id: 3, name: "Золотой MVP", minLvl: 25, cost: 12000, ability: "Золотая броня и множитель пассивного дохода (DPS) ×1.5!" },
+    { id: 4, name: "6-7 Laser Mode", minLvl: 50, cost: 65000, ability: "3D-лазеры из глаз на 6-м и 7-м ударе сжигают ×2 урона!" },
+    { id: 5, name: "Бог Сикс-Севен", minLvl: 80, cost: 300000, ability: "Космические кольца: весь урон и доход увеличены в 2 раза!" }
   ];
 
-  // --- 2. СОСТОЯНИЕ ИГРЫ ---
   let state = {
-    coins: 0,
-    totalTaps: 0,
-    lvl: 1,
-    xp: 0,
-    stage: 1,
-    energy: 500,
-    comboCount: 0,
-    sharedOnce: false,
-    bossDefeated: 0,
-    stats: {
-      tapPower: 1,     // Уровень силы жеста
-      critTiming: 1,   // Уровень тайминга 6-7
-      energyMax: 1     // Уровень запаса энергии
-    },
-    farms: {
-      clips: 0,
-      publics: 0,
-      merch: 0,
-      feat: 0
-    },
+    coins: 0, totalTaps: 0, lvl: 1, xp: 0, stage: 1, energy: 500,
+    comboCount: 0, sharedOnce: false, bossDefeated: 0,
+    stats: { tapPower: 1, critTiming: 1, energyMax: 1 },
+    farms: { clips: 0, publics: 0, merch: 0, feat: 0 },
     claimedQuests: {}
   };
 
-  // Переменные боя с боссом
-  let bossFight = {
-    active: false,
-    hp: 2500,
-    maxHp: 2500,
-    timeLeft: 30,
-    timerId: null
-  };
-
+  let bossFight = { active: false, hp: 2500, maxHp: 2500, timeLeft: 30, timerId: null };
   const bridge = window.vkBridge;
   let isVKEnv = false;
 
-  // --- 3. ИНИЦИАЛИЗАЦИЯ VK BRIDGE И ОБЛАЧНОГО СОХРАНЕНИЯ ---
+  // ==========================================
+  // 1. ДЕТАЛЬНЫЙ 3D ДВИЖОК ГЕРОЯ (THREE.JS)
+  // ==========================================
+  let scene, camera, renderer, heroGroup, leftHandGroup, rightHandGroup, ballMesh;
+  let leftEyeMat, rightEyeMat, laserLeft, laserRight, jerseyMat, auraRing1, auraRing2, orbitGroup;
+  let tapBounce = 0;
+  let laserTimer = 0;
+
+  function createJerseyTexture(bgColor, numColor) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256; canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Полосы на форме
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 20, 256, 12);
+    ctx.fillRect(0, 224, 256, 12);
+
+    // Номер 67 спереди
+    ctx.fillStyle = numColor;
+    ctx.font = "900 96px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("67", 128, 134);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    return tex;
+  }
+
+  function createBasketballTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256; canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ea580c";
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.strokeStyle = "#1c1917";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(0, 64); ctx.lineTo(256, 64); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(128, 0); ctx.lineTo(128, 128); ctx.stroke();
+    ctx.beginPath(); ctx.arc(64, 64, 48, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(192, 64, 48, 0, Math.PI * 2); ctx.stroke();
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  function buildHand(isLeft) {
+    const hand = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45, metalness: 0.05 });
+    const bandMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0284c7, emissiveIntensity: 0.4 });
+
+    // Напульсник
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.22, 16), bandMat);
+    wrist.position.y = -0.22;
+    hand.add(wrist);
+
+    // Ладонь
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.16), skinMat);
+    hand.add(palm);
+
+    // 4 пальца
+    for (let i = 0; i < 4; i++) {
+      const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.28, 10), skinMat);
+      finger.position.set(-0.16 + i * 0.105, 0.28, 0);
+      hand.add(finger);
+    }
+
+    // Большой палец
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.24, 10), skinMat);
+    thumb.position.set(isLeft ? 0.27 : -0.27, 0.04, 0.05);
+    thumb.rotation.z = isLeft ? -0.65 : 0.65;
+    hand.add(thumb);
+
+    return hand;
+  }
+
+  function init3DScene() {
+    const container = document.getElementById("threeContainer");
+    if (!container || !window.THREE) return;
+
+    const w = container.clientWidth || 340;
+    const h = container.clientHeight || 310;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+    camera.position.set(0, 0.2, 6.2);
+
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    // Студийное 3D освещение
+    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const rimCyan = new THREE.PointLight(0x06b6d4, 2.2, 12);
+    rimCyan.position.set(-3.5, 2, -2);
+    scene.add(rimCyan);
+
+    const rimPurple = new THREE.PointLight(0x8b5cf6, 2.2, 12);
+    rimPurple.position.set(3.5, -1, 2);
+    scene.add(rimPurple);
+
+    heroGroup = new THREE.Group();
+    scene.add(heroGroup);
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.4 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.8 });
+
+    // 1. Торс (баскетбольная джерси 67)
+    jerseyMat = new THREE.MeshStandardMaterial({
+      map: createJerseyTexture("#2563eb", "#ffffff"),
+      roughness: 0.45,
+      metalness: 0.15
+    });
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.56, 1.45, 24), jerseyMat);
+    torso.position.y = -0.35;
+    heroGroup.add(torso);
+
+    // Плечи
+    const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), skinMat);
+    shoulderL.position.set(-0.78, 0.22, 0);
+    const shoulderR = shoulderL.clone();
+    shoulderR.position.set(0.78, 0.22, 0);
+    heroGroup.add(shoulderL, shoulderR);
+
+    // 2. Голова и стилизованная причёска
+    const headGroup = new THREE.Group();
+    headGroup.position.y = 0.95;
+    heroGroup.add(headGroup);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 28), skinMat);
+    headGroup.add(head);
+
+    // Объёмная причёска (дреды/локоны)
+    for (let i = 0; i < 14; i++) {
+      const angle = (i / 14) * Math.PI * 2;
+      const lock = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), hairMat);
+      lock.position.set(Math.cos(angle) * 0.44, 0.34 + (i % 2) * 0.08, Math.sin(angle) * 0.44);
+      headGroup.add(lock);
+    }
+    const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.54, 20, 20), hairMat);
+    hairTop.position.set(0, 0.22, -0.05);
+    headGroup.add(hairTop);
+
+    // Повязка на лоб
+    const headband = new THREE.Mesh(
+      new THREE.TorusGeometry(0.54, 0.055, 12, 32),
+      new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.35 })
+    );
+    headband.rotation.x = Math.PI / 2 - 0.15;
+    headband.position.y = 0.2;
+    headGroup.add(headband);
+
+    // Глаза
+    leftEyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x000000 });
+    rightEyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x000000 });
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), leftEyeMat);
+    eyeL.position.set(-0.2, 0.02, 0.5);
+    const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), rightEyeMat);
+    eyeR.position.set(0.2, 0.02, 0.5);
+    headGroup.add(eyeL, eyeR);
+
+    // 3D Лазерные лучи из глаз
+    const laserMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.9 });
+    laserLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.12, 4.5, 12), laserMat);
+    laserLeft.position.set(-0.2, -0.7, 2.5);
+    laserLeft.rotation.x = Math.PI / 2 + 0.35;
+    laserLeft.visible = false;
+
+    laserRight = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.12, 4.5, 12), laserMat);
+    laserRight.position.set(0.2, -0.7, 2.5);
+    laserRight.rotation.x = Math.PI / 2 + 0.35;
+    laserRight.visible = false;
+    headGroup.add(laserLeft, laserRight);
+
+    // 3. Детализированные 3D-руки (жест 6-7)
+    leftHandGroup = buildHand(true);
+    leftHandGroup.position.set(-1.35, -0.05, 0.55);
+    leftHandGroup.rotation.x = -0.75;
+    heroGroup.add(leftHandGroup);
+
+    rightHandGroup = buildHand(false);
+    rightHandGroup.position.set(1.35, -0.05, 0.55);
+    rightHandGroup.rotation.x = -0.75;
+    heroGroup.add(rightHandGroup);
+
+    // 4. Парящий 3D-баскетбольный мяч
+    ballMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 24, 24),
+      new THREE.MeshStandardMaterial({ map: createBasketballTexture(), roughness: 0.6 })
+    );
+    ballMesh.position.set(0, -1.45, 0.7);
+    heroGroup.add(ballMesh);
+
+    // 5. Орбитальные кольца для высших стадий эволюции
+    orbitGroup = new THREE.Group();
+    heroGroup.add(orbitGroup);
+
+    auraRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.85, 0.035, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 0.8 })
+    );
+    auraRing1.rotation.x = 1.15;
+
+    auraRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.05, 0.035, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8 })
+    );
+    auraRing2.rotation.x = -1.15;
+    orbitGroup.add(auraRing1, auraRing2);
+
+    update3DStageAppearance();
+    animate3D();
+
+    window.addEventListener("resize", () => {
+      if (!renderer || !camera) return;
+      const nw = container.clientWidth || 340;
+      const nh = container.clientHeight || 310;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    });
+  }
+
+  function update3DStageAppearance() {
+    if (!heroGroup) return;
+
+    // Смена расцветки формы по стадиям
+    if (state.stage === 1) {
+      jerseyMat.map = createJerseyTexture("#2563eb", "#ffffff");
+    } else if (state.stage === 2) {
+      jerseyMat.map = createJerseyTexture("#0891b2", "#fef08a");
+    } else if (state.stage === 3) {
+      jerseyMat.map = createJerseyTexture("#d97706", "#ffffff");
+    } else if (state.stage === 4) {
+      jerseyMat.map = createJerseyTexture("#991b1b", "#fde047");
+    } else {
+      jerseyMat.map = createJerseyTexture("#6d28d9", "#fde047");
+    }
+    jerseyMat.needsUpdate = true;
+
+    // Свечение глаз на 4 и 5 стадиях
+    const hasLasers = state.stage >= 4;
+    leftEyeMat.color.setHex(hasLasers ? 0xef4444 : 0x0f172a);
+    leftEyeMat.emissive.setHex(hasLasers ? 0xdc2626 : 0x000000);
+    leftEyeMat.emissiveIntensity = hasLasers ? 1.5 : 0;
+    rightEyeMat.copy(leftEyeMat);
+
+    // Орбитальные 3D-кольца
+    auraRing1.visible = state.stage >= 2;
+    auraRing2.visible = state.stage >= 5;
+  }
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    if (!renderer || !scene || !camera) return;
+
+    const t = performance.now() * 0.003;
+
+    // Анимация рук-весов 6-7
+    leftHandGroup.position.y = -0.05 + Math.sin(t * 1.6) * 0.24;
+    rightHandGroup.position.y = -0.05 - Math.sin(t * 1.6) * 0.24;
+
+    // Вращение и подпрыгивание баскетбольного мяча
+    ballMesh.rotation.y += 0.025;
+    ballMesh.rotation.x += 0.015;
+    ballMesh.position.y = -1.42 + Math.abs(Math.sin(t * 1.8)) * 0.22;
+
+    // Плавное парение и отскок при клике
+    tapBounce *= 0.82;
+    const scale = 1 - tapBounce * 0.14;
+    heroGroup.scale.set(scale, scale, scale);
+    heroGroup.rotation.y = Math.sin(t * 0.6) * 0.22 + tapBounce * 0.25;
+    heroGroup.position.y = Math.sin(t) * 0.06;
+
+    // Вращение 3D-колец
+    if (auraRing1.visible) {
+      auraRing1.rotation.z += 0.02;
+      auraRing1.rotation.y += 0.015;
+    }
+    if (auraRing2.visible) {
+      auraRing2.rotation.z -= 0.025;
+      auraRing2.rotation.x += 0.015;
+    }
+
+    // Таймер выстрела лазеров из глаз
+    if (laserTimer > 0) {
+      laserTimer -= 1;
+      laserLeft.visible = true;
+      laserRight.visible = true;
+    } else {
+      laserLeft.visible = false;
+      laserRight.visible = false;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  // ==========================================
+  // 2. ИГРОВАЯ ЛОГИКА И VK BRIDGE
+  // ==========================================
   async function initVK() {
     if (bridge) {
       try {
         await bridge.send("VKWebAppInit");
         isVKEnv = true;
-
-        // Получаем профиль игрока ВК
         const user = await bridge.send("VKWebAppGetUserInfo");
         if (user && user.first_name) {
           document.getElementById("vkName").textContent = `${user.first_name} ${user.last_name || ""}`.trim();
@@ -675,9 +849,7 @@
             document.getElementById("vkAvatarFallback").style.display = "none";
           }
         }
-      } catch (e) {
-        console.log("Запуск вне ВК или отклонено:", e);
-      }
+      } catch (e) {}
     }
     await loadProgress();
     renderAll();
@@ -686,42 +858,26 @@
   async function saveProgress() {
     const serialized = JSON.stringify(state);
     localStorage.setItem("six_seven_rpg_save", serialized);
-
     if (isVKEnv && bridge) {
-      try {
-        await bridge.send("VKWebAppStorageSet", {
-          key: "six_seven_rpg_v1",
-          value: serialized
-        });
-      } catch (e) {
-        console.warn("Ошибка облачного сохранения ВК:", e);
-      }
+      bridge.send("VKWebAppStorageSet", { key: "six_seven_rpg_v1", value: serialized }).catch(() => {});
     }
   }
 
   async function loadProgress() {
     let loadedData = null;
-
     if (isVKEnv && bridge) {
       try {
         const res = await bridge.send("VKWebAppStorageGet", { keys: ["six_seven_rpg_v1"] });
-        if (res.keys && res.keys[0] && res.keys[0].value) {
-          loadedData = JSON.parse(res.keys[0].value);
-        }
-      } catch (e) {
-        console.warn("Ошибка чтения облака ВК:", e);
-      }
+        if (res.keys?.[0]?.value) loadedData = JSON.parse(res.keys[0].value);
+      } catch (e) {}
     }
-
     if (!loadedData) {
       const local = localStorage.getItem("six_seven_rpg_save");
       if (local) loadedData = JSON.parse(local);
     }
-
     if (loadedData) {
       state = {
-        ...state,
-        ...loadedData,
+        ...state, ...loadedData,
         stats: { ...state.stats, ...(loadedData.stats || {}) },
         farms: { ...state.farms, ...(loadedData.farms || {}) },
         claimedQuests: { ...(loadedData.claimedQuests || {}) }
@@ -737,64 +893,38 @@
 
   async function shareGame() {
     if (isVKEnv && bridge) {
-      try {
-        await bridge.send("VKWebAppShare", {
-          link: window.location.href.split("?")[0]
-        });
-      } catch (e) {
-        console.log("Окно шаринга закрыто");
-      }
+      try { await bridge.send("VKWebAppShare", { link: window.location.href.split("?")[0] }); } catch (e) {}
     } else {
-      alert("Внутри ВКонтакте откроется окно репоста на стену! Бонус начислен для теста.");
+      alert("Внутри ВКонтакте откроется окно публикации на стену! Бонус +250 энергии начислен.");
     }
     state.sharedOnce = true;
     state.energy = Math.min(getMaxEnergy(), state.energy + 250);
-    updateHUD();
-    renderQuests();
-    saveProgress();
+    updateHUD(); renderQuests(); saveProgress();
   }
 
-  // --- 4. РАСЧЁТ ХАРАКТЕРИСТИК И ЭКОНОМИКИ ---
-  function getMaxEnergy() {
-    return 500 + (state.stats.energyMax - 1) * 150;
-  }
-
-  function getEnergyRegen() {
-    return 3 + Math.floor(state.stats.energyMax * 0.8);
-  }
-
+  function getMaxEnergy() { return 500 + (state.stats.energyMax - 1) * 150; }
+  function getEnergyRegen() { return 3 + Math.floor(state.stats.energyMax * 0.8); }
   function getTapDamage() {
     let base = 1 + (state.stats.tapPower - 1) * 3;
     if (state.stage >= 5) base *= 2;
     return base;
   }
-
   function getTotalDPS() {
-    const raw =
-      state.farms.clips * 5 +
-      state.farms.publics * 28 +
-      state.farms.merch * 140 +
-      state.farms.feat * 650;
+    const raw = state.farms.clips * 5 + state.farms.publics * 28 + state.farms.merch * 140 + state.farms.feat * 650;
     let mult = 1;
     if (state.stage >= 3) mult *= 1.5;
     if (state.stage >= 5) mult *= 2;
     return Math.floor(raw * mult);
   }
-
-  function getXpNeeded() {
-    return Math.floor(100 * Math.pow(1.22, state.lvl - 1));
-  }
-
+  function getXpNeeded() { return Math.floor(100 * Math.pow(1.22, state.lvl - 1)); }
   function formatNum(n) {
     if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
     if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
     return Math.floor(n).toString();
   }
 
-  // --- 5. МЕХАНИКА ТАПА, КОМБО 6-7 И ЛАЗЕРОВ ---
   function handleTap(e) {
     if (state.energy < 1) return;
-
     state.energy -= 1;
     state.totalTaps += 1;
     state.comboCount = (state.comboCount % 7) + 1;
@@ -805,11 +935,12 @@
 
     let dmg = getTapDamage();
     if (isSixSevenHit) {
-      const comboMult = 6.7 + (state.stats.critTiming - 1) * 0.5;
-      dmg = Math.floor(dmg * comboMult);
-      if (state.stage >= 4) dmg *= 2; // Бонус Laser Mode
+      dmg = Math.floor(dmg * (6.7 + (state.stats.critTiming - 1) * 0.5));
+      if (state.stage >= 4) {
+        dmg *= 2;
+        laserTimer = 14; // Выстрел 3D-лазерами из глаз
+      }
       triggerHaptic("heavy");
-      fireLasers();
     } else if (isCrit) {
       dmg = Math.floor(dmg * 2.5);
       triggerHaptic("medium");
@@ -817,36 +948,21 @@
       triggerHaptic("light");
     }
 
+    tapBounce = 1;
     state.coins += dmg;
     addXp(isSixSevenHit ? 6 : 2);
-
-    // Если идёт бой с боссом, урон идёт и по боссу
-    if (bossFight.active) {
-      damageBoss(dmg);
-    }
-
-    // Визуальный отклик
-    const stageEl = document.getElementById("heroStage");
-    stageEl.classList.add("tapped");
-    setTimeout(() => stageEl.classList.remove("tapped"), 70);
+    if (bossFight.active) damageBoss(dmg);
 
     spawnFloatingText(e.clientX, e.clientY, `+${formatNum(dmg)}${isSixSevenHit ? " 🔥67!" : ""}`, isCrit);
     updateComboUI();
     updateHUD();
   }
 
-  function fireLasers() {
-    const lasers = document.querySelectorAll(".laser-beam");
-    lasers.forEach(l => l.classList.add("firing"));
-    setTimeout(() => lasers.forEach(l => l.classList.remove("firing")), 220);
-  }
-
   function spawnFloatingText(x, y, text, isCrit) {
     const el = document.createElement("div");
     el.className = "float-dmg" + (isCrit ? " crit" : "");
     el.textContent = text;
-    const jitterX = (Math.random() - 0.5) * 36;
-    el.style.left = (x || window.innerWidth / 2) + jitterX + "px";
+    el.style.left = (x || window.innerWidth / 2) + (Math.random() - 0.5) * 36 + "px";
     el.style.top = (y || 260) - 15 + "px";
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 750);
@@ -862,15 +978,13 @@
     }
   }
 
-  // --- 6. ЭВОЛЮЦИЯ И ПРОКАЧКА ---
   function evolveHero() {
     const nextStage = STAGES.find(s => s.id === state.stage + 1);
-    if (!nextStage) return;
-    if (state.lvl < nextStage.minLvl || state.coins < nextStage.cost) return;
-
+    if (!nextStage || state.lvl < nextStage.minLvl || state.coins < nextStage.cost) return;
     state.coins -= nextStage.cost;
     state.stage = nextStage.id;
     triggerHaptic("heavy");
+    update3DStageAppearance();
     renderAll();
     saveProgress();
   }
@@ -881,43 +995,33 @@
       critTiming: Math.floor(60 * Math.pow(1.55, state.stats.critTiming - 1)),
       energyMax: Math.floor(50 * Math.pow(1.5, state.stats.energyMax - 1))
     };
-    const cost = costs[key];
-    if (state.coins < cost) return;
-
-    state.coins -= cost;
+    if (state.coins < costs[key]) return;
+    state.coins -= costs[key];
     state.stats[key] += 1;
     if (key === "energyMax") state.energy = getMaxEnergy();
     triggerHaptic("medium");
-    renderAll();
-    saveProgress();
+    renderAll(); saveProgress();
   }
 
   function buyFarm(key, baseCost) {
-    const lvl = state.farms[key];
-    const cost = Math.floor(baseCost * Math.pow(1.38, lvl));
+    const cost = Math.floor(baseCost * Math.pow(1.38, state.farms[key]));
     if (state.coins < cost) return;
-
     state.coins -= cost;
     state.farms[key] += 1;
     triggerHaptic("medium");
-    renderAll();
-    saveProgress();
+    renderAll(); saveProgress();
   }
 
-  // --- 7. БОСС И КВЕСТЫ ---
   function bossAction() {
     if (!bossFight.active) {
       bossFight.active = true;
       bossFight.maxHp = 2500 * Math.pow(2.2, state.bossDefeated);
       bossFight.hp = bossFight.maxHp;
       bossFight.timeLeft = 30;
-      switchTab("tap"); // Перекидываем игрока на экран тапа для атаки босса
-
+      switchTab("tap");
       bossFight.timerId = setInterval(() => {
         bossFight.timeLeft -= 1;
-        if (bossFight.timeLeft <= 0) {
-          endBossFight(false);
-        }
+        if (bossFight.timeLeft <= 0) endBossFight(false);
         updateBossUI();
       }, 1000);
       updateBossUI();
@@ -929,9 +1033,7 @@
   function damageBoss(dmg) {
     if (!bossFight.active) return;
     bossFight.hp = Math.max(0, bossFight.hp - dmg);
-    if (bossFight.hp <= 0) {
-      endBossFight(true);
-    }
+    if (bossFight.hp <= 0) endBossFight(true);
     updateBossUI();
   }
 
@@ -948,8 +1050,7 @@
     } else {
       alert("⏳ Время вышло! Прокачай урон и попробуй снова.");
     }
-    updateBossUI();
-    updateHUD();
+    updateBossUI(); updateHUD();
   }
 
   function claimQuest(id, reward) {
@@ -957,87 +1058,9 @@
     state.claimedQuests[id] = true;
     state.coins += reward;
     triggerHaptic("heavy");
-    renderAll();
-    saveProgress();
+    renderAll(); saveProgress();
   }
 
-  // --- 8. SVG-ВИЗУАЛ ДЛЯ ВСЕХ 5 СТАДИЙ ЭВОЛЮЦИИ ---
-  function renderHeroVisual() {
-    const svg = document.getElementById("heroSvg");
-    const stageWrap = document.getElementById("heroStage");
-    const cur = STAGES.find(s => s.id === state.stage) || STAGES[0];
-
-    stageWrap.classList.toggle("cosmic-aura", cur.cosmic);
-
-    if (state.stage === 1) {
-      // Стадия 1: Анимированные руки 6-7 (весы)
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="handGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#818cf8"/>
-          </linearGradient>
-        </defs>
-        <g class="hand-left">
-          <rect x="28" y="88" width="64" height="44" rx="18" fill="url(#handGrad)" stroke="#e0f2fe" stroke-width="2"/>
-          <text x="60" y="117" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="24">6</text>
-        </g>
-        <g class="hand-right">
-          <rect x="118" y="88" width="64" height="44" rx="18" fill="url(#handGrad)" stroke="#e0f2fe" stroke-width="2"/>
-          <text x="150" y="117" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="24">7</text>
-        </g>
-        <path d="M55 68 Q105 45 155 68" fill="none" stroke="#06b6d4" stroke-width="3" stroke-dasharray="5 5"/>
-      `;
-    } else if (state.stage === 2) {
-      // Стадия 2: Живые неоновые цифры 6 и 7
-      svg.innerHTML = `
-        <g class="hand-left">
-          <text x="72" y="138" text-anchor="middle" fill="#06b6d4" stroke="#cffafe" stroke-width="2" font-weight="900" font-size="96">6</text>
-        </g>
-        <g class="hand-right">
-          <text x="138" y="138" text-anchor="middle" fill="#a855f7" stroke="#f3e8ff" stroke-width="2" font-weight="900" font-size="96">7</text>
-        </g>
-      `;
-    } else {
-      // Стадии 3, 4, 5: Автор мема + Лазеры из глаз (4+) + Космические орбиты (5)
-      const hasLasers = state.stage >= 4;
-      const isCosmic = state.stage >= 5;
-      svg.innerHTML = `
-        ${isCosmic ? `
-          <circle cx="105" cy="105" r="92" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 6"/>
-          <text x="24" y="45" fill="#fde047" font-weight="900" font-size="22">6</text>
-          <text x="174" y="175" fill="#38bdf8" font-weight="900" font-size="22">7</text>
-        ` : ""}
-        <!-- Голова и прическа баскетболиста -->
-        <circle cx="105" cy="78" r="34" fill="#f1c27d" stroke="#1e293b" stroke-width="3"/>
-        <path d="M72 68 Q105 32 138 68 Q125 52 105 55 Q85 52 72 68 Z" fill="#1e293b"/>
-        <!-- Глаза -->
-        <circle cx="93" cy="76" r="4.5" fill="${hasLasers ? "#ef4444" : "#0f172a"}"/>
-        <circle cx="117" cy="76" r="4.5" fill="${hasLasers ? "#ef4444" : "#0f172a"}"/>
-        <!-- Улыбка -->
-        <path d="M94 92 Q105 102 116 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-        <!-- Джерси №67 -->
-        <path d="M62 175 L74 118 L136 118 L148 175 Z" fill="${isCosmic ? "#7c3aed" : "#2563eb"}" stroke="#93c5fd" stroke-width="2"/>
-        <text x="105" y="156" text-anchor="middle" fill="#fff" font-weight="900" font-size="24">67</text>
-        <!-- Руки в жесте весов -->
-        <g class="hand-left">
-          <circle cx="46" cy="128" r="16" fill="#f1c27d" stroke="#1e293b" stroke-width="2"/>
-          <text x="46" y="133" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="14">6</text>
-        </g>
-        <g class="hand-right">
-          <circle cx="164" cy="128" r="16" fill="#f1c27d" stroke="#1e293b" stroke-width="2"/>
-          <text x="164" y="133" text-anchor="middle" fill="#0f172a" font-weight="900" font-size="14">7</text>
-        </g>
-        <!-- Лазерные лучи для 4 и 5 стадий -->
-        ${hasLasers ? `
-          <line class="laser-beam" x1="93" y1="76" x2="10" y2="195" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
-          <line class="laser-beam" x1="117" y1="76" x2="200" y2="195" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
-        ` : ""}
-      `;
-    }
-  }
-
-  // --- 9. ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ---
   function updateHUD() {
     const curStage = STAGES.find(s => s.id === state.stage) || STAGES[0];
     document.getElementById("stageBadge").textContent = `Стадия ${curStage.id}: ${curStage.name}`;
@@ -1085,36 +1108,15 @@
     }
 
     const items = [
-      {
-        key: "tapPower",
-        title: `Сила жеста (Ур. ${state.stats.tapPower})`,
-        desc: `Базовый урон за тап: ${formatNum(getTapDamage())}`,
-        cost: Math.floor(35 * Math.pow(1.45, state.stats.tapPower - 1))
-      },
-      {
-        key: "critTiming",
-        title: `Тайминг 6-7 (Ур. ${state.stats.critTiming})`,
-        desc: `Множитель на 6-м и 7-м ударе: ×${(6.7 + (state.stats.critTiming - 1) * 0.5).toFixed(1)}`,
-        cost: Math.floor(60 * Math.pow(1.55, state.stats.critTiming - 1))
-      },
-      {
-        key: "energyMax",
-        title: `Заряд энергии (Ур. ${state.stats.energyMax})`,
-        desc: `Макс. энергия: ${getMaxEnergy()} (+${getEnergyRegen()}/сек)`,
-        cost: Math.floor(50 * Math.pow(1.5, state.stats.energyMax - 1))
-      }
+      { key: "tapPower", title: `Сила жеста (Ур. ${state.stats.tapPower})`, desc: `Базовый урон за тап: ${formatNum(getTapDamage())}`, cost: Math.floor(35 * Math.pow(1.45, state.stats.tapPower - 1)) },
+      { key: "critTiming", title: `Тайминг 6-7 (Ур. ${state.stats.critTiming})`, desc: `Множитель на 6-м и 7-м ударе: ×${(6.7 + (state.stats.critTiming - 1) * 0.5).toFixed(1)}`, cost: Math.floor(60 * Math.pow(1.55, state.stats.critTiming - 1)) },
+      { key: "energyMax", title: `Заряд энергии (Ур. ${state.stats.energyMax})`, desc: `Макс. энергия: ${getMaxEnergy()} (+${getEnergyRegen()}/сек)`, cost: Math.floor(50 * Math.pow(1.5, state.stats.energyMax - 1)) }
     ];
 
-    const list = document.getElementById("statsList");
-    list.innerHTML = items.map(it => `
+    document.getElementById("statsList").innerHTML = items.map(it => `
       <div class="item-card">
-        <div class="item-info">
-          <h4>${it.title}</h4>
-          <p>${it.desc}</p>
-        </div>
-        <button class="buy-btn" ${state.coins < it.cost ? "disabled" : ""} onclick="buyStat('${it.key}')">
-          ${formatNum(it.cost)} 💰
-        </button>
+        <div class="item-info"><h4>${it.title}</h4><p>${it.desc}</p></div>
+        <button class="buy-btn" ${state.coins < it.cost ? "disabled" : ""} onclick="buyStat('${it.key}')">${formatNum(it.cost)} 💰</button>
       </div>
     `).join("");
   }
@@ -1126,20 +1128,13 @@
       { key: "merch", title: "👕 Линейка мерча «67»", baseDps: 140, baseCost: 3200 },
       { key: "feat", title: "🎤 Фит со звездой баскетбола", baseDps: 650, baseCost: 18000 }
     ];
-
-    const list = document.getElementById("farmList");
-    list.innerHTML = cards.map(c => {
+    document.getElementById("farmList").innerHTML = cards.map(c => {
       const lvl = state.farms[c.key];
       const cost = Math.floor(c.baseCost * Math.pow(1.38, lvl));
       return `
         <div class="item-card">
-          <div class="item-info">
-            <h4>${c.title} (Ур. ${lvl})</h4>
-            <p>Доход: +${c.baseDps} монет/сек за уровень</p>
-          </div>
-          <button class="buy-btn" ${state.coins < cost ? "disabled" : ""} onclick="buyFarm('${c.key}', ${c.baseCost})">
-            ${formatNum(cost)} 💰
-          </button>
+          <div class="item-info"><h4>${c.title} (Ур. ${lvl})</h4><p>Доход: +${c.baseDps} монет/сек за уровень</p></div>
+          <button class="buy-btn" ${state.coins < cost ? "disabled" : ""} onclick="buyFarm('${c.key}', ${c.baseCost})">${formatNum(cost)} 💰</button>
         </div>
       `;
     }).join("");
@@ -1152,27 +1147,19 @@
       { id: "share_vk", title: "Поделиться игрой с друзьями в ВК", done: state.sharedOnce, reward: 1000 },
       { id: "stage_4", title: "Открыть режим «6-7 Laser Mode»", done: state.stage >= 4, reward: 50000 }
     ];
-
-    const list = document.getElementById("questsList");
-    list.innerHTML = quests.map(q => {
+    document.getElementById("questsList").innerHTML = quests.map(q => {
       const claimed = !!state.claimedQuests[q.id];
       return `
         <div class="item-card">
-          <div class="item-info">
-            <h4>${q.title}</h4>
-            <p>Награда: +${formatNum(q.reward)} монет</p>
-          </div>
-          <button class="buy-btn" ${(!q.done || claimed) ? "disabled" : ""} onclick="claimQuest('${q.id}', ${q.reward})">
-            ${claimed ? "Получено ✓" : q.done ? "Забрать" : "В процессе"}
-          </button>
+          <div class="item-info"><h4>${q.title}</h4><p>Награда: +${formatNum(q.reward)} монет</p></div>
+          <button class="buy-btn" ${(!q.done || claimed) ? "disabled" : ""} onclick="claimQuest('${q.id}', ${q.reward})">${claimed ? "Получено ✓" : q.done ? "Забрать" : "В процессе"}</button>
         </div>
       `;
     }).join("");
   }
 
   function updateBossUI() {
-    const pct = (bossFight.hp / bossFight.maxHp) * 100;
-    document.getElementById("bossHpBar").style.width = `${pct}%`;
+    document.getElementById("bossHpBar").style.width = `${(bossFight.hp / bossFight.maxHp) * 100}%`;
     document.getElementById("bossTimer").textContent = bossFight.active ? `Осталось: ${bossFight.timeLeft} сек` : `Побед: ${state.bossDefeated}`;
     const reward = Math.floor(5000 * Math.pow(2, state.bossDefeated));
     document.getElementById("bossStatusText").textContent = `HP: ${formatNum(bossFight.hp)} / ${formatNum(bossFight.maxHp)} | Награда: +${formatNum(reward)} монет`;
@@ -1188,7 +1175,7 @@
   }
 
   function renderAll() {
-    renderHeroVisual();
+    update3DStageAppearance();
     updateHUD();
     updateComboUI();
     renderUpgrades();
@@ -1197,31 +1184,23 @@
     updateBossUI();
   }
 
-  // --- 10. ИГРОВОЙ ЦИКЛ (ПАССИВНЫЙ ДОХОД, РЕГЕНЕРАЦИЯ ЭНЕРГИИ И АВТОСЕЙВ) ---
   setInterval(() => {
     const dps = getTotalDPS();
     if (dps > 0) {
       state.coins += dps;
       if (bossFight.active) damageBoss(dps);
     }
-
     const maxE = getMaxEnergy();
-    if (state.energy < maxE) {
-      state.energy = Math.min(maxE, state.energy + getEnergyRegen());
-    }
-
-    updateHUD();
-    renderUpgrades();
-    renderFarms();
+    if (state.energy < maxE) state.energy = Math.min(maxE, state.energy + getEnergyRegen());
+    updateHUD(); renderUpgrades(); renderFarms();
   }, 1000);
 
-  setInterval(() => {
-    saveProgress();
-  }, 10000);
+  setInterval(saveProgress, 10000);
 
-  // Мгновенная отрисовка интерфейса до ответа VK Bridge
-renderAll();
-initVK();
+  // Мгновенный запуск 3D-сцены и интерфейса
+  init3DScene();
+  renderAll();
+  initVK();
 </script>
 </body>
 </html>
